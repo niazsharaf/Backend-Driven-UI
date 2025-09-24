@@ -1,0 +1,175 @@
+schemas:
+  User:
+    type: object
+    required:
+      - id
+      - email
+    properties:
+      id:
+        type: string
+      email:
+        type: string
+        format: email
+
+  LoginRequest:
+    type: object
+    required:
+      - email
+      - password
+    properties:
+      email:
+        type: string
+        format: email
+      password:
+        type: string
+        format: password
+
+  RegisterRequest:
+    type: object
+    required:
+      - email
+      - password
+    properties:
+      email:
+        type: string
+        format: email
+      password:
+        type: string
+        format: password
+
+  AuthResponse:
+    type: object
+    required:
+      - accessToken
+      - user
+    properties:
+      accessToken:
+        type: string
+      user:
+        $ref: '#/schemas/User'
+
+  FormResponse:
+    type: object
+    required:
+      - fields
+    properties:
+      fields:
+        type: array
+        items:
+          $ref: '#/schemas/FormField'
+
+  FormField:
+    type: object
+    required:
+      - name
+      - label
+      - type
+    properties:
+      name:
+        type: string
+        description: Уникальное имя поля
+      label:
+        type: string
+        description: Лейбл для отображения
+      type:
+        type: string
+        enum: [ text, password, email, number, checkbox, select ]
+        description: Тип поля
+      placeholder:
+        type: string
+      validation:
+        $ref: '#/schemas/FormFieldValidation'
+
+  FormFieldValidation:
+    type: object
+    properties:
+      required:
+        type: boolean
+      minLength:
+        type: integer
+      maxLength:
+        type: integer
+      pattern:
+        type: string
+      email:
+        type: boolean
+      options:
+        type: array
+        items:
+          type: string
+
+
+login:
+  summary: Login user
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '#/schemas/LoginRequest'
+  responses:
+    '200':
+      description: Login successful
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/AuthResponse'
+    '401':
+      $ref: '../schema/shared/responses.yaml#/UnauthorizedError'
+
+register:
+  summary: Register new user
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '#/schemas/RegisterRequest'
+  responses:
+    '201':
+      description: Registration successful
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/AuthResponse'
+    '400':
+      $ref: '../schema/shared/responses.yaml#/BadRequestError'
+
+
+refresh:
+  summary: Refresh access token
+  parameters:
+    - in: cookie
+      name: refreshToken
+      schema:
+        type: string
+  responses:
+    '200':
+      description: Access token refreshed successfully
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/AuthResponse'
+    '401':
+      $ref: '../schema/shared/responses.yaml#/UnauthorizedError'
+
+
+register-form:
+  summary: Получить поля формы и правила валидации для регистрации
+  responses:
+    '200':
+      description: Поля формы
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/FormResponse'
+
+login-form:
+  summary: Получить поля формы и правила валидации для логина
+  responses:
+    '200':
+      description: Поля формы
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/FormResponse'
